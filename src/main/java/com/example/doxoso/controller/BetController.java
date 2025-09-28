@@ -1,12 +1,10 @@
 package com.example.doxoso.controller;
 
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.DoiChieuKetQuaDto;
 import com.example.doxoso.model.PlayerDoKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
-import com.example.doxoso.service.KetQuaNguoiChoiService;
 import com.example.doxoso.service.KetQuaService;
-import com.example.doxoso.service.KiemTraKetQuaService;
-import com.example.doxoso.service.SoNguoiChoiService;
+import com.example.doxoso.service.BetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,24 +13,24 @@ import java.util.List;
 
 @RestController
     @RequestMapping("/api/songuoichoi")
-public class SoNguoiChoiController {
+public class BetController {
 
     @Autowired
-    private SoNguoiChoiService soNguoiChoiService;
+    private BetService betService;
 
     @Autowired
     private KetQuaService ketQuaService;
 
 
-    public SoNguoiChoiController(SoNguoiChoiService soNguoiChoiService) {
-        this.soNguoiChoiService = soNguoiChoiService;
+    public BetController(BetService betService) {
+        this.betService = betService;
     }
 
     // ✅ Lấy theo id chính (soNguoiChoiId)
     @GetMapping("/{id}")
     public ResponseEntity<?> getSoNguoiChoiById(@PathVariable Long id) {
         try {
-            SoNguoiChoi result = soNguoiChoiService.getSoNguoiChoiById(id);
+            Bet result = betService.getSoNguoiChoiById(id);
             return ResponseEntity.ok(result);
         } catch (RuntimeException e) {
             return ResponseEntity.status(404).body("Không tìm thấy SoNguoiChoi với id = " + id);
@@ -41,7 +39,7 @@ public class SoNguoiChoiController {
     //======== lấy thông tin người chơi trên player id ===========//
     @GetMapping("/player/{playerId}")
     public ResponseEntity<?> getByPlayerId(@PathVariable Long playerId) {
-        List<SoNguoiChoi> list = soNguoiChoiService.getSoNguoiChoiByPlayerId(playerId);
+        List<Bet> list = betService.getSoNguoiChoiByPlayerId(playerId);
 
         if (list == null || list.isEmpty()) {
             return ResponseEntity.status(404).body("Không tìm thấy dữ liệu cho playerId = " + playerId);

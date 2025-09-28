@@ -1,10 +1,11 @@
 package com.example.doxoso.controller;
 
 
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.DoiChieuKetQuaDto;
 import com.example.doxoso.model.Player;
 import com.example.doxoso.model.PlayerDoKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
+//import com.example.doxoso.model.SoNguoiChoi;
 import com.example.doxoso.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public class PlayerController {
     private PlayerService playerService;
 
     @Autowired
-    private SoNguoiChoiService soNguoiChoiService;
+    private BetService betService;
 
     @Autowired
     private KiemTraKetQuaService kiemTraKetQuaService;
@@ -54,7 +55,7 @@ public class PlayerController {
     // Lấy theo id / trả về kết quả dò theo playerId
     @GetMapping({"/{playerId}", "/{playerId}/"})
     public ResponseEntity<?> getByPlayerId(@PathVariable Long playerId) {
-        List<SoNguoiChoi> list = soNguoiChoiService.getSoNguoiChoiByPlayerId(playerId);
+        List<Bet> list = betService.getSoNguoiChoiByPlayerId(playerId);
         if (list == null || list.isEmpty()) {
             return ResponseEntity.status(404).body("Không tìm thấy dữ liệu cho playerId = " + playerId);
         }

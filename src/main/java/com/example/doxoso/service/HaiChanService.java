@@ -1,7 +1,7 @@
 package com.example.doxoso.service;
 
 import com.example.doxoso.model.DoiChieuKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.repository.KetQuaMienBacRepository;
 import com.example.doxoso.repository.KetQuaMienNamRepository;
 import com.example.doxoso.repository.KetQuaMienTrungRepository;
@@ -89,10 +89,10 @@ public class HaiChanService {
 //            // Không nhập gì → dò toàn bộ đài trong ngày
 //            return tatCaDai;
 //        }
-        public List<String> xacDinhDanhSachDaiCanDo(SoNguoiChoi so) {
-            String thu = chuyenDoiNgayService.chuyenDoiThu(so.getNgay());
-            String mien = so.getMien();
-            LocalDate ngay = so.getNgay();
+        public List<String> xacDinhDanhSachDaiCanDo(Bet bet) {
+            String thu = chuyenDoiNgayService.chuyenDoiThu(bet.getNgay());
+            String mien = bet.getMien();
+            LocalDate ngay = bet.getNgay();
 
             // Lấy danh sách đài theo cấu hình (có thể không theo thứ tự từ kết quả thật)
             List<String> tatCaDai = danhSachDaiTheoMienService.layDanhSachDaiTheoThuVaMien(thu, mien)
@@ -104,8 +104,8 @@ public class HaiChanService {
                     .distinct()
                     .collect(Collectors.toList());
 
-            if (so.getTenDai() != null && !so.getTenDai().isBlank()) {
-                String tenDaiChuanHoa = so.getTenDai().trim().toUpperCase();
+            if (bet.getDai() != null && !bet.getDai().isBlank()) {
+                String tenDaiChuanHoa = bet.getDai().trim().toUpperCase();
 
                 // Trường hợp người chơi ghi "2 ĐÀI", "3 ĐÀI"
                 if (tenDaiChuanHoa.matches("\\d+ ĐÀI")) {
@@ -155,12 +155,12 @@ public class HaiChanService {
 
 
 
-    public List<String> lay2SoCuoiTrongNgayVaDai(SoNguoiChoi so) {
-        List<String> danhSachDai = xacDinhDanhSachDaiCanDo(so);
-        List<?> danhSachKetQua = switch (so.getMien().toUpperCase()) {
-            case "MIỀN BẮC" -> bacRepo.findAllByNgay(so.getNgay());
-            case "MIỀN TRUNG" -> trungRepo.findAllByNgay(so.getNgay());
-            case "MIỀN NAM" -> namRepo.findAllByNgay(so.getNgay());
+    public List<String> lay2SoCuoiTrongNgayVaDai(Bet bet) {
+        List<String> danhSachDai = xacDinhDanhSachDaiCanDo(bet);
+        List<?> danhSachKetQua = switch (bet.getMien().toUpperCase()) {
+            case "MIỀN BẮC" -> bacRepo.findAllByNgay(bet.getNgay());
+            case "MIỀN TRUNG" -> trungRepo.findAllByNgay(bet.getNgay());
+            case "MIỀN NAM" -> namRepo.findAllByNgay(bet.getNgay());
             default -> List.of();
         };
 
@@ -231,32 +231,32 @@ public class HaiChanService {
 //                .collect(Collectors.toList())); // Gán danh sách tên đài riêng nếu cần
 //        return dto;
 //    }
-        public DoiChieuKetQuaDto traVeKetQuaChiTiet2Chan(SoNguoiChoi so) {
+        public DoiChieuKetQuaDto traVeKetQuaChiTiet2Chan(Bet bet) {
             DoiChieuKetQuaDto dto = new DoiChieuKetQuaDto();
-            dto.setSoDanh(so.getSoDanh());
+            dto.setSoDanh(bet.getSoDanh());
             dto.setCachTrung("2 chân");
 
-            List<String> danhSachDai = xacDinhDanhSachDaiCanDo(so); // chứa đài từ nhiều miền
+            List<String> danhSachDai = xacDinhDanhSachDaiCanDo(bet); // chứa đài từ nhiều miền
 
             // Gộp hết tất cả kết quả từ 3 miền để xử lý chung
             List<Object> ketQuaTongHop = new ArrayList<>();
-            ketQuaTongHop.addAll(bacRepo.findAllByNgay(so.getNgay()));
-            ketQuaTongHop.addAll(trungRepo.findAllByNgay(so.getNgay()));
-            ketQuaTongHop.addAll(namRepo.findAllByNgay(so.getNgay()));
+            ketQuaTongHop.addAll(bacRepo.findAllByNgay(bet.getNgay()));
+            ketQuaTongHop.addAll(trungRepo.findAllByNgay(bet.getNgay()));
+            ketQuaTongHop.addAll(namRepo.findAllByNgay(bet.getNgay()));
 
             AtomicBoolean daTrung = new AtomicBoolean(false);
 
             List<DoiChieuKetQuaDto.KetQuaTheoDai> danhSachKetQua = danhSachDai.stream().map(tenDai -> {
                 DoiChieuKetQuaDto.KetQuaTheoDai ketQuaDai = new DoiChieuKetQuaDto.KetQuaTheoDai();
                 ketQuaDai.setTenDai(tenDai);
-                ketQuaDai.setMien(xacDinhMienCuaDai(tenDai, so.getNgay()));
+                ketQuaDai.setMien(xacDinhMienCuaDai(tenDai, bet.getNgay()));
 
                 List<String> giaiTrung = ketQuaTongHop.stream()
                         .filter(kq -> tenDai.equalsIgnoreCase((String) getField(kq, "getTenDai")))
                         .filter(kq -> {
                             String soTrung = (String) getField(kq, "getSoTrung");
                             if (soTrung != null && soTrung.length() >= 2) {
-                                return soTrung.substring(soTrung.length() - 2).equals(so.getSoDanh());
+                                return soTrung.substring(soTrung.length() - 2).equals(bet.getSoDanh());
                             }
                             return false;
                         })
@@ -265,13 +265,13 @@ public class HaiChanService {
 
                 if (!giaiTrung.isEmpty()) {
                     ketQuaDai.setTrung(true);
-                    ketQuaDai.setSoTrung(so.getSoDanh());
+                    ketQuaDai.setSoTrung(bet.getSoDanh());
                     ketQuaDai.setGiaiTrung(giaiTrung);
                     ketQuaDai.setSoLanTrung(giaiTrung.size());
                     daTrung.set(true);
                 } else {
                     ketQuaDai.setTrung(false);
-                    ketQuaDai.setLyDo("Không có số trúng " + so.getSoDanh());
+                    ketQuaDai.setLyDo("Không có số trúng " + bet.getSoDanh());
                     ketQuaDai.setSoLanTrung(0);
                 }
 

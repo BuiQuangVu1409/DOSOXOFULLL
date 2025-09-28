@@ -5,7 +5,7 @@ package com.example.doxoso.controller;
 
 
 import com.example.doxoso.model.KetQuaTich;
-import com.example.doxoso.repository.SoNguoiChoiRepository;
+import com.example.doxoso.repository.BetRepository;
 import com.example.doxoso.service.KetQuaTichService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -21,7 +20,7 @@ import java.util.stream.Collectors;
 public class KetQuaTichController {
 
     private final KetQuaTichService service;
-    private final SoNguoiChoiRepository soNguoiChoiRepository;
+    private final BetRepository betRepository;
 
     /** Chạy & lưu 3 miền cho 1 player trong 1 ngày */
     @PostMapping("/run-save/{playerId}/{ngay}")
@@ -38,7 +37,7 @@ public class KetQuaTichController {
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay
     ){
         // Lấy trực tiếp danh sách playerId trong ngày
-        var ids = soNguoiChoiRepository.findDistinctPlayerIdsByNgay(ngay);
+        var ids = betRepository.findDistinctPlayerIdsByNgay(ngay);
 
         Map<Long, List<KetQuaTich>> out = new LinkedHashMap<>();
         for (Long pid : ids){

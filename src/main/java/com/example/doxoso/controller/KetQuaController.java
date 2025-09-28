@@ -42,15 +42,15 @@ public class KetQuaController {
     private KetQuaMienNamRepository namRepo;
 
     @Autowired
-    SoNguoiChoiService soNguoiChoiService;
+    BetService betService;
 
 
 //GIAO DIỆN
 
 
     @PostMapping("/doiso")
-    public Object doSo(@RequestBody SoNguoiChoi so) {
-        return kiemTraKetQuaService.kiemTraSo(so);
+    public Object doSo(@RequestBody Bet bet) {
+        return kiemTraKetQuaService.kiemTraSo(bet);
     }
 
 
@@ -127,8 +127,8 @@ public class KetQuaController {
      * Đối chiếu 1 số người chơi cụ thể (POST JSON)
      */
     @PostMapping("/doi-chieu")
-    public DoiChieuKetQuaDto doiChieuMotSo(@RequestBody SoNguoiChoi so) {
-        return kiemTraKetQuaService.kiemTraSo(so);
+    public DoiChieuKetQuaDto doiChieuMotSo(@RequestBody Bet bet) {
+        return kiemTraKetQuaService.kiemTraSo(bet);
     }
 
 

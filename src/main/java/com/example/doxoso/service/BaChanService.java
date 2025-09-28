@@ -194,8 +194,9 @@
 
 
 package com.example.doxoso.service;
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.DoiChieuKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.repository.KetQuaMienBacRepository;
 import com.example.doxoso.repository.KetQuaMienNamRepository;
 import com.example.doxoso.repository.KetQuaMienTrungRepository;
@@ -218,16 +219,16 @@ public class BaChanService {
     @Autowired
     private KetQuaMienNamRepository namRepo;
 
-    public DoiChieuKetQuaDto xuLyBaChan(SoNguoiChoi so) {
+    public DoiChieuKetQuaDto xuLyBaChan(Bet bet) {
         DoiChieuKetQuaDto dto = new DoiChieuKetQuaDto();
-        dto.setSoDanh(so.getSoDanh());
+        dto.setSoDanh(bet.getSoDanh());
         dto.setCachTrung("3 chân");
 
-        LocalDate ngay = so.getNgay();
+        LocalDate ngay = bet.getNgay();
 
         // Gộp kết quả từ 3 miền
         List<Object> ketQuaTongHop = new ArrayList<>();
-        String mien = so.getMien().toUpperCase();
+        String mien = bet.getMien().toUpperCase();
 
         if (mien.contains("BẮC")) {
             ketQuaTongHop.addAll(bacRepo.findAllByNgay(ngay));
@@ -261,9 +262,9 @@ public class BaChanService {
                         String soTrung = (String) getField(kq, "getSoTrung");
                         // kiểm tra số có đúngk hông ?
                         if (soTrung != null && soTrung.length() >= 3) {
-                            return soTrung.substring(soTrung.length() - 3).equals(so.getSoDanh());
+                            return soTrung.substring(soTrung.length() - 3).equals(bet.getSoDanh());
                         }
-                        if (so.getSoDanh() == null || so.getSoDanh().length() != 3) {
+                        if (bet.getSoDanh() == null || bet.getSoDanh().length() != 3) {
                             dto.setTrung(false);
                             dto.setSaiLyDo(List.of("Số đánh không hợp lệ"));
                         }
@@ -274,13 +275,13 @@ public class BaChanService {
 
             if (!giaiTrung.isEmpty()) {
                 ketQuaDai.setTrung(true);
-                ketQuaDai.setSoTrung(so.getSoDanh());
+                ketQuaDai.setSoTrung(bet.getSoDanh());
                 ketQuaDai.setGiaiTrung(giaiTrung);
                 ketQuaDai.setSoLanTrung(giaiTrung.size());
                 daTrung.set(true);
             } else {
                 ketQuaDai.setTrung(false);
-                ketQuaDai.setLyDo("Không có số trúng " + so.getSoDanh());
+                ketQuaDai.setLyDo("Không có số trúng " + bet.getSoDanh());
                 ketQuaDai.setSoLanTrung(0);
             }
 

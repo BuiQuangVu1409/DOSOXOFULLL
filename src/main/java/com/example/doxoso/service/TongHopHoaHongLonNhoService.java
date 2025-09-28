@@ -1,9 +1,10 @@
 package com.example.doxoso.service;
 
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.PlayerTongTienHH;
-import com.example.doxoso.model.SoNguoiChoi;
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.TongHopHoaHongLonNhoDto;
-import com.example.doxoso.repository.SoNguoiChoiRepository;
+import com.example.doxoso.repository.BetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TongHopHoaHongLonNhoService {
 
-    private final SoNguoiChoiRepository soNguoiChoiRepository;
+    private final BetRepository betRepository;
     private final TongTienHHService tongTienHHService; // đã có sẵn bên bạn
 
     public TongHopHoaHongLonNhoDto tongHopMotNgay(Long playerId, String playerName, LocalDate ngay) {
@@ -32,16 +33,16 @@ public class TongHopHoaHongLonNhoService {
         }
 
         // 2) Cộng LỚN/NHỎ theo đúng miền từ so_nguoi_choi
-        List<SoNguoiChoi> items = soNguoiChoiRepository.findByPlayerIdAndNgay(playerId, ngay);
+        List<Bet> items = betRepository.findByPlayerIdAndNgay(playerId, ngay);
 
         BigDecimal mbLN = BigDecimal.ZERO, mtLN = BigDecimal.ZERO, mnLN = BigDecimal.ZERO;
 
-        for (SoNguoiChoi so : items) {
+        for (Bet so : items) {
             String cd = safeUpper(so.getCachDanh());
             // chỉ giữ LỚN/NHỎ (có dấu & không dấu)
             if (!("LỚN".equals(cd) || "LON".equals(cd) || "NHỎ".equals(cd) || "NHO".equals(cd))) continue;
 
-            BigDecimal stake = MoneyParser.parseToBigDecimal(so.getTienDanh()); // bạn đang lưu String
+            BigDecimal stake = MoneyParser.parseToBigDecimal(so.getSoTien()); // bạn đang lưu String
 
             switch (mapMien(so.getMien())) {
                 case "MB" -> mbLN = mbLN.add(stake);

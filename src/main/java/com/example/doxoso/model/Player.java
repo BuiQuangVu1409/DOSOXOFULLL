@@ -28,7 +28,7 @@ public class Player {
         private List<DoiChieuKetQuaDto> ketQua;
 
         @OneToMany(mappedBy = "player", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-        private List<SoNguoiChoi> soNguoiChoi;
+        private List<Bet> bets;
 }
 
 //       orphanRemoval = true

@@ -1,7 +1,8 @@
 package com.example.doxoso.service;
 
+import com.example.doxoso.model.Bet;
 import com.example.doxoso.model.DoiChieuKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
+//import com.example.doxoso.model.SoNguoiChoi;
 import com.example.doxoso.repository.KetQuaMienBacRepository;
 import com.example.doxoso.repository.KetQuaMienNamRepository;
 import com.example.doxoso.repository.KetQuaMienTrungRepository;
@@ -86,13 +87,13 @@ public class XuyenService {
     /**
      * Xử lý dò số Xuyên trên nhiều đài trong 1 miền
      */
-    public DoiChieuKetQuaDto xuLyXuyen(SoNguoiChoi so) {
+    public DoiChieuKetQuaDto xuLyXuyen(Bet bet) {
         DoiChieuKetQuaDto dto = new DoiChieuKetQuaDto();
-        dto.setSoDanh(so.getSoDanh());
-        dto.setCachTrung(so.getCachDanh());
+        dto.setSoDanh(bet.getSoDanh());
+        dto.setCachTrung(bet.getCachDanh());
 
-        LocalDate ngay = so.getNgay();
-        String mien = so.getMien().toUpperCase();
+        LocalDate ngay = bet.getNgay();
+        String mien = bet.getMien().toUpperCase();
 
         // 1️⃣ Lấy danh sách đài trong miền
         List<String> danhSachDai = layDanhSachDaiTheoNgayVaMien(ngay, mien);
@@ -101,11 +102,11 @@ public class XuyenService {
         double tienDanhDouble;
 
         try {
-            tienDanhDouble = Double.parseDouble(so.getTienDanh());
+            tienDanhDouble = Double.parseDouble(bet.getSoTien());
         } catch (NumberFormatException e) {
             dto.setTrung(false);
             dto.setTienTrung(0.0);
-            dto.setSaiLyDo(List.of("Tiền đánh không hợp lệ: " + so.getTienDanh()));
+            dto.setSaiLyDo(List.of("Tiền đánh không hợp lệ: " + bet.getSoTien()));
             dto.setDanhSachDai(danhSachDai);
             dto.setKetQuaTungDai(List.of());
             return dto;
@@ -132,7 +133,7 @@ public class XuyenService {
 
             List<Object> ketQuaDai = ketQuaTheoDai.getOrDefault(tenDai, List.of());
 
-            List<String> soChuaTrung = new ArrayList<>(Arrays.asList(so.getSoDanh().split("-")));
+            List<String> soChuaTrung = new ArrayList<>(Arrays.asList(bet.getSoDanh().split("-")));
 
             List<String> soTrung = ketQuaDai.stream()
                     .map(kq -> (String) getField(kq, "getSoTrung"))
@@ -151,8 +152,8 @@ public class XuyenService {
                 // ✅ Tính tiền đúng kiểu double
                 double tien = tinhTienService.tinhTienXuyen(
 
-                        so.getCachDanh(),  // cachDanh
-                        so.getTienDanh(),  // tienDanh dưới dạng String
+                        bet.getCachDanh(),  // cachDanh
+                        bet.getSoTien(),  // tienDanh dưới dạng String
                         mien               // mien
                 );
 

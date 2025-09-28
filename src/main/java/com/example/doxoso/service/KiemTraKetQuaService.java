@@ -1,7 +1,7 @@
 package com.example.doxoso.service;
 
 import com.example.doxoso.model.DoiChieuKetQuaDto;
-import com.example.doxoso.model.SoNguoiChoi;
+import com.example.doxoso.model.Bet;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,48 +44,48 @@ public class KiemTraKetQuaService {
     /**
      * Dò số cho 1 người chơi, trả về DTO kết quả.
      */
-    public DoiChieuKetQuaDto kiemTraSo(SoNguoiChoi so) {
-        if (so == null || so.getNgay() == null) {
+    public DoiChieuKetQuaDto kiemTraSo(Bet bet) {
+        if (bet == null || bet.getNgay() == null) {
             throw new IllegalArgumentException("Thông tin người chơi không hợp lệ");
         }
 
         DoiChieuKetQuaDto dto = new DoiChieuKetQuaDto();
-        dto.setThu(chuyenDoiNgayService.chuyenDoiThu(so.getNgay()));
-        dto.setSoDanh(so.getSoDanh());
-        dto.setTenDai(so.getTenDai());
-        dto.setMien(so.getMien());
-        dto.setNgay(so.getNgay());
-        dto.setCachDanh(so.getCachDanh());
-        dto.setTienDanh(so.getTienDanh());
-        dto.setDanhSachDai(layDanhSachDaiTuCachDanh(so));
+        dto.setThu(chuyenDoiNgayService.chuyenDoiThu(bet.getNgay()));
+        dto.setSoDanh(bet.getSoDanh());
+        dto.setTenDai(bet.getDai());
+        dto.setMien(bet.getMien());
+        dto.setNgay(bet.getNgay());
+        dto.setCachDanh(bet.getCachDanh());
+        dto.setTienDanh(bet.getSoTien());
+        dto.setDanhSachDai(layDanhSachDaiTuCachDanh(bet));
 
-        String cachDanhChuanHoa = chuanHoaCachDanhTheoMien(so.getCachDanh());
+        String cachDanhChuanHoa = chuanHoaCachDanhTheoMien(bet.getCachDanh());
 
         // ⚡ Logic xử lý các cách đánh (3CHAN, 2CHAN, XUYEN, DAU, DUOI, DAUDUOI, LON, NHO)
         // Giữ nguyên như bạn viết, mình chỉ bỏ phần lưu DB ra ngoài.
         if (cachDanhChuanHoa.equals("3CHAN")) {
-            return xuLy3Chan(so, dto);
+            return xuLy3Chan(bet, dto);
         }
         if (cachDanhChuanHoa.equals("2CHAN")) {
-            return xuLy2Chan(so, dto);
+            return xuLy2Chan(bet, dto);
         }
         if (xuyenService.laCachDanhXuyen(cachDanhChuanHoa)) {
-            return xuLyXuyen(so, dto);
+            return xuLyXuyen(bet, dto);
         }
         if (cachDanhChuanHoa.equals("DAU")) {
-            return dauService.xuLyDau(so.getSoDanh(), so.getMien(), so.getNgay(), so.getTienDanh(), so.getTenDai());
+            return dauService.xuLyDau(bet.getSoDanh(), bet.getMien(), bet.getNgay(), bet.getSoTien(), bet.getDai());
         }
         if (cachDanhChuanHoa.equals("DUOI")) {
-            return duoiService.xuLyDuoi(so.getSoDanh(), so.getMien(), so.getNgay(), so.getTienDanh(), so.getTenDai());
+            return duoiService.xuLyDuoi(bet.getSoDanh(), bet.getMien(), bet.getNgay(), bet.getSoTien(), bet.getDai());
         }
         if (cachDanhChuanHoa.equals("DAUDUOI")) {
-            return dauDuoiService.xuLyDauDuoi(so.getSoDanh(), so.getMien(), so.getNgay(), so.getTienDanh(), so.getTenDai());
+            return dauDuoiService.xuLyDauDuoi(bet.getSoDanh(), bet.getMien(), bet.getNgay(), bet.getSoTien(), bet.getDai());
         }
         if (cachDanhChuanHoa.equals("LON")) {
-            return lonService.xuLyLon(so.getPlayer().getId(), so.getSoDanh(), so.getMien(), so.getTenDai(), so.getNgay(), so.getTienDanh());
+            return lonService.xuLyLon(bet.getPlayer().getId(), bet.getSoDanh(), bet.getMien(), bet.getDai(), bet.getNgay(), bet.getSoTien());
         }
         if (cachDanhChuanHoa.equals("NHO")) {
-            return nhoService.xuLyNho(so.getPlayer().getId(), so.getSoDanh(), so.getMien(), so.getTenDai(), so.getNgay(), so.getTienDanh());
+            return nhoService.xuLyNho(bet.getPlayer().getId(), bet.getSoDanh(), bet.getMien(), bet.getDai(), bet.getNgay(), bet.getSoTien());
         }
 
         return dto;
@@ -93,9 +93,9 @@ public class KiemTraKetQuaService {
 
     // ===================== CÁC HÀM XỬ LÝ RIÊNG =====================
 
-    private DoiChieuKetQuaDto xuLy3Chan(SoNguoiChoi so, DoiChieuKetQuaDto dto) {
+    private DoiChieuKetQuaDto xuLy3Chan(Bet bet, DoiChieuKetQuaDto dto) {
         dto.setCachTrung("3 chân");
-        DoiChieuKetQuaDto ketQuaChiTiet = baChanService.xuLyBaChan(so);
+        DoiChieuKetQuaDto ketQuaChiTiet = baChanService.xuLyBaChan(bet);
         dto.setKetQuaTungDai(ketQuaChiTiet.getKetQuaTungDai());
         dto.setDanhSachDai(
                 ketQuaChiTiet.getKetQuaTungDai().stream().map(DoiChieuKetQuaDto.KetQuaTheoDai::getTenDai).collect(Collectors.toList())
@@ -107,7 +107,7 @@ public class KiemTraKetQuaService {
 
             for (DoiChieuKetQuaDto.KetQuaTheoDai dai : ketQuaChiTiet.getKetQuaTungDai()) {
                 if (dai.isTrung()) {
-                    double[] tienTrung = tinhTienService.tinhTien3Chan(so.getTienDanh(), dai.getMien(), dai.getGiaiTrung());
+                    double[] tienTrung = tinhTienService.tinhTien3Chan(bet.getSoTien(), dai.getMien(), dai.getGiaiTrung());
                     dai.setTienTrung(tienTrung[0]);
                     tongTien += tienTrung[0];
                     tongBaoLo += tienTrung[1];
@@ -137,9 +137,9 @@ public class KiemTraKetQuaService {
         return dto;
     }
 
-    private DoiChieuKetQuaDto xuLy2Chan(SoNguoiChoi so, DoiChieuKetQuaDto dto) {
+    private DoiChieuKetQuaDto xuLy2Chan(Bet bet, DoiChieuKetQuaDto dto) {
         dto.setCachTrung("2 chân");
-        DoiChieuKetQuaDto ketQuaChiTiet = haiChanService.traVeKetQuaChiTiet2Chan(so);
+        DoiChieuKetQuaDto ketQuaChiTiet = haiChanService.traVeKetQuaChiTiet2Chan(bet);
         dto.setKetQuaTungDai(ketQuaChiTiet.getKetQuaTungDai());
         dto.setDanhSachDai(ketQuaChiTiet.getKetQuaTungDai().stream().map(DoiChieuKetQuaDto.KetQuaTheoDai::getTenDai).toList());
 
@@ -148,7 +148,7 @@ public class KiemTraKetQuaService {
             double tongTien = 0;
             for (DoiChieuKetQuaDto.KetQuaTheoDai dai : ketQuaChiTiet.getKetQuaTungDai()) {
                 if (dai.isTrung()) {
-                    double tienTrung = tinhTienService.tinhTongTien2Chan(dai.getMien(), Double.parseDouble(so.getTienDanh()), dai.getSoLanTrung());
+                    double tienTrung = tinhTienService.tinhTongTien2Chan(dai.getMien(), Double.parseDouble(bet.getSoTien()), dai.getSoLanTrung());
                     dai.setTienTrung(tienTrung);
                     tongTien += tienTrung;
                 } else {
@@ -169,31 +169,31 @@ public class KiemTraKetQuaService {
         return dto;
     }
 
-    private DoiChieuKetQuaDto xuLyXuyen(SoNguoiChoi so, DoiChieuKetQuaDto dto) {
-        DoiChieuKetQuaDto xuyenDto = xuyenService.xuLyXuyen(so);
+    private DoiChieuKetQuaDto xuLyXuyen(Bet bet, DoiChieuKetQuaDto dto) {
+        DoiChieuKetQuaDto xuyenDto = xuyenService.xuLyXuyen(bet);
         dto.setKetQuaTungDai(xuyenDto.getKetQuaTungDai());
         List<DoiChieuKetQuaDto.KetQuaTheoDai> daiTrung = xuyenDto.getKetQuaTungDai().stream().filter(DoiChieuKetQuaDto.KetQuaTheoDai::isTrung).toList();
 
         if (!daiTrung.isEmpty()) {
             dto.setTrung(true);
-            dto.setGiaiTrung("Trúng " + so.getCachDanh() + " tại " +
+            dto.setGiaiTrung("Trúng " + bet.getCachDanh() + " tại " +
                     daiTrung.stream().map(DoiChieuKetQuaDto.KetQuaTheoDai::getTenDai).collect(Collectors.joining(", ")));
             double tongTien = daiTrung.stream().mapToDouble(d ->
-                    tinhTienService.tinhTienXuyen(so.getCachDanh(), so.getTienDanh(), so.getMien())).sum();
+                    tinhTienService.tinhTienXuyen(bet.getCachDanh(), bet.getSoTien(), bet.getMien())).sum();
             dto.setTienTrung(tongTien);
         } else {
             dto.setTrung(false);
             dto.setTienTrung(0.0);
-            dto.setSaiLyDo(List.of("Không trúng " + so.getCachDanh()));
+            dto.setSaiLyDo(List.of("Không trúng " + bet.getCachDanh()));
         }
         return dto;
     }
 
     // ===================== UTIL =====================
 
-    private List<String> layDanhSachDaiTuCachDanh(SoNguoiChoi so) {
-        int soLuongDai = tachSoLuongDai(so.getCachDanh());
-        return danhSachDaiTheoMienService.layDanhSachDaiTheoSoLuong(so.getMien(), soLuongDai, so.getNgay(), chuyenDoiNgayService);
+    private List<String> layDanhSachDaiTuCachDanh(Bet bet) {
+        int soLuongDai = tachSoLuongDai(bet.getCachDanh());
+        return danhSachDaiTheoMienService.layDanhSachDaiTheoSoLuong(bet.getMien(), soLuongDai, bet.getNgay(), chuyenDoiNgayService);
     }
 
     private int tachSoLuongDai(String cachDanh) {

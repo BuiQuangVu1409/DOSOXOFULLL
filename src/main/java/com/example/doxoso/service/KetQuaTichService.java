@@ -4,7 +4,7 @@ package com.example.doxoso.service;
 import com.example.doxoso.model.*;
 import com.example.doxoso.repository.KetQuaTichRepository;
 import com.example.doxoso.repository.PlayerRepository;
-import com.example.doxoso.repository.SoNguoiChoiRepository;
+import com.example.doxoso.repository.BetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +19,7 @@ import java.util.*;
 public class KetQuaTichService {
 
     private final KetQuaTichRepository ketQuaTichRepo;
-    private final SoNguoiChoiRepository soNguoiChoiRepository;
+    private final BetRepository betRepository;
     private final PlayerRepository playerRepository;
 
     // nguồn số liệu đã có sẵn
@@ -65,9 +65,9 @@ public class KetQuaTichService {
         // ===== (4) Cộng TIỀN ĐÁNH theo CODE (từ sổ người chơi)
         Map<String, BigDecimal> tienDanhByCode = new HashMap<>();
         BigDecimal mb = BigDecimal.ZERO, mt = BigDecimal.ZERO, mn = BigDecimal.ZERO;
-        List<SoNguoiChoi> soList = soNguoiChoiRepository.findByPlayer_IdAndNgay(playerId, ngay);
+        List<Bet> soList = betRepository.findByPlayer_IdAndNgay(playerId, ngay);
         for (var so : soList) {
-            BigDecimal stake = parseTienDanh(so.getTienDanh()); // String -> BigDecimal
+            BigDecimal stake = parseTienDanh(so.getSoTien()); // String -> BigDecimal
             String code = toCode(so.getMien());                 // MB/MT/MN
             if ("MB".equals(code)) mb = mb.add(stake);
             else if ("MT".equals(code)) mt = mt.add(stake);
